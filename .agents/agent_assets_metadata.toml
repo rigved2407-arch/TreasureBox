@@ -1,0 +1,50 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "7m1fJt_9rW2c3y4DBHGV3"
+uri = "file://artifacts/treasure-box/public/products/chain1.png"
+type = "image"
+title = "Iced out diamond chain"
+
+[[generated]]
+id = "XsdcPupLk-MG6nOJ54sl_"
+uri = "file://artifacts/treasure-box/public/products/pendant1.png"
+type = "image"
+title = "Gold pendant necklace"
+
+[[generated]]
+id = "mpkGkqwMEhANTzYf1Mv7m"
+uri = "file://artifacts/treasure-box/public/products/bracelet1.png"
+type = "image"
+title = "Diamond tennis bracelet"
+
+[[generated]]
+id = "Siq3N3jgc9pwTUlq56_v-"
+uri = "file://artifacts/treasure-box/public/products/ring1.png"
+type = "image"
+title = "Gold pinky ring"
+
+[[generated]]
+id = "nqYsk1t-z15LyIrd0mnU9"
+uri = "file://artifacts/treasure-box/public/products/watch1.png"
+type = "image"
+title = "Luxury gold watch"
+
+[[generated]]
+id = "-FykIfAPNjGnYlK4VgW6d"
+uri = "file://artifacts/treasure-box/public/hero/hero1.png"
+type = "image"
+title = "Hero model shot 1"
+
+[[generated]]
+id = "71_TbO1zmwk2vQr6sm4As"
+uri = "file://artifacts/treasure-box/public/hero/hero2.png"
+type = "image"
+title = "Hero jewelry vault"
+
+[[generated]]
+id = "PEjggKGzPXPnyFZ_rZtmj"
+uri = "file://artifacts/treasure-box/public/hero/hero3.png"
+type = "image"
+title = "Hero street luxury"

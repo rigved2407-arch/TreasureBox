@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Treasure Box Jewelers API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Product operations
+  - name: categories
+    description: Category operations
+  - name: slides
+    description: Hero slideshow operations
+  - name: cart
+    description: Shopping cart operations
+  - name: orders
+    description: Order operations
+  - name: custom
+    description: Custom jewelry requests
+  - name: newsletter
+    description: Newsletter operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,379 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products with optional filters
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer }
+        - name: offset
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/featured:
+    get:
+      operationId: getFeaturedProducts
+      tags: [products]
+      summary: Get featured products
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/trending:
+    get:
+      operationId: getTrendingProducts
+      tags: [products]
+      summary: Get trending/bestseller products
+      responses:
+        "200":
+          description: Trending products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/random:
+    get:
+      operationId: getRandomProducts
+      tags: [products]
+      summary: Get random products for rotating showcase
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Random product selection
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{slug}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Get a category with its products
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Category with products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryWithProducts"
+        "404":
+          description: Not found
+
+  /hero-slides:
+    get:
+      operationId: listHeroSlides
+      tags: [slides]
+      summary: Get all hero slides for the homepage slideshow
+      responses:
+        "200":
+          description: Hero slides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeroSlide"
+
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get the current cart
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cart with items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items:
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "201":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items/{itemId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemUpdate"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /orders:
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+
+  /custom-requests:
+    post:
+      operationId: createCustomRequest
+      tags: [custom]
+      summary: Submit a custom jewelry request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomRequest"
+    get:
+      operationId: listCustomRequests
+      tags: [custom]
+      summary: List all custom jewelry requests
+      responses:
+        "200":
+          description: Custom requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CustomRequest"
+
+  /newsletter:
+    post:
+      operationId: subscribeNewsletter
+      tags: [newsletter]
+      summary: Subscribe to the newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterInput"
+      responses:
+        "201":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                required: [message]
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +417,202 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Product:
+      type: object
+      required: [id, name, price, category, inStock, images, slug, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        price: { type: number }
+        originalPrice: { type: ["number", "null"] }
+        category: { type: string }
+        material: { type: ["string", "null"] }
+        weight: { type: ["string", "null"] }
+        inStock: { type: boolean }
+        featured: { type: boolean }
+        trending: { type: boolean }
+        images: { type: array, items: { type: string } }
+        slug: { type: string }
+        badge: { type: ["string", "null"] }
+        createdAt: { type: string }
+
+    ProductInput:
+      type: object
+      required: [name, price, category, images, slug]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        originalPrice: { type: number }
+        category: { type: string }
+        material: { type: string }
+        weight: { type: string }
+        inStock: { type: boolean }
+        featured: { type: boolean }
+        trending: { type: boolean }
+        images: { type: array, items: { type: string } }
+        slug: { type: string }
+        badge: { type: string }
+
+    ProductUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: string }
+        price: { type: number }
+        originalPrice: { type: number }
+        category: { type: string }
+        material: { type: string }
+        weight: { type: string }
+        inStock: { type: boolean }
+        featured: { type: boolean }
+        trending: { type: boolean }
+        images: { type: array, items: { type: string } }
+        badge: { type: string }
+
+    Category:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        productCount: { type: integer }
+
+    CategoryWithProducts:
+      type: object
+      required: [id, name, slug, products]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+
+    HeroSlide:
+      type: object
+      required: [id, title, imageUrl, order]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        subtitle: { type: ["string", "null"] }
+        imageUrl: { type: string }
+        ctaText: { type: ["string", "null"] }
+        ctaLink: { type: ["string", "null"] }
+        order: { type: integer }
+
+    Cart:
+      type: object
+      required: [sessionId, items, total]
+      properties:
+        sessionId: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        total: { type: number }
+        itemCount: { type: integer }
+
+    CartItem:
+      type: object
+      required: [id, productId, quantity, price, productName, productImage]
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        quantity: { type: integer }
+        price: { type: number }
+        productName: { type: string }
+        productImage: { type: string }
+
+    CartItemInput:
+      type: object
+      required: [sessionId, productId, quantity]
+      properties:
+        sessionId: { type: string }
+        productId: { type: integer }
+        quantity: { type: integer }
+
+    CartItemUpdate:
+      type: object
+      required: [quantity]
+      properties:
+        quantity: { type: integer }
+
+    Order:
+      type: object
+      required: [id, status, total, items, createdAt]
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        total: { type: number }
+        customerName: { type: string }
+        customerEmail: { type: string }
+        shippingAddress: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        createdAt: { type: string }
+
+    OrderItem:
+      type: object
+      required: [id, productId, quantity, price, productName]
+      properties:
+        id: { type: integer }
+        productId: { type: integer }
+        quantity: { type: integer }
+        price: { type: number }
+        productName: { type: string }
+
+    OrderInput:
+      type: object
+      required: [sessionId, customerName, customerEmail, shippingAddress]
+      properties:
+        sessionId: { type: string }
+        customerName: { type: string }
+        customerEmail: { type: string }
+        shippingAddress: { type: string }
+        phone: { type: string }
+
+    CustomRequest:
+      type: object
+      required: [id, name, email, description, status, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: ["string", "null"] }
+        description: { type: string }
+        budget: { type: ["string", "null"] }
+        metalType: { type: ["string", "null"] }
+        stoneType: { type: ["string", "null"] }
+        status: { type: string }
+        createdAt: { type: string }
+
+    CustomRequestInput:
+      type: object
+      required: [name, email, description]
+      properties:
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        description: { type: string }
+        budget: { type: string }
+        metalType: { type: string }
+        stoneType: { type: string }
+
+    NewsletterInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string }
+        name: { type: string }
